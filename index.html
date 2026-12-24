@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="nl" class="scroll-smooth" data-theme="teal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeshCom.nl | Door zendamateurs, voor zendamateurs (433.175 MHz)</title>
+  <meta
+    name="description"
+    content="Onafhankelijke Nederlandse gids voor MeshCom 4.0 op 433.175 MHz (70cm). Stuur tekstberichten, posities en telemetrie via LoRa en HAMNET-gateways."
+  />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* ============== LIVE THEMA VARIABELEN ============== */
+    :root,
+    [data-theme="teal"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #f0fdfa;
+      --accent-border: #99f6e4;
+      --accent-text: #0f766e;
+      --hero-grad-from: #ffffff;
+      --hero-grad-to: #f8fafc;
+      --header-bg: rgba(255, 255, 255, 0.94);
+    }
+
+    [data-theme="amber"] {
+      --bg: #f5f5f4;
+      --surface: #ffffff;
+      --surface-alt: #e7e5e4;
+      --text: #111827;
+      --muted: #57534e;
+      --border: #d6d3d1;
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --accent-soft: #fffbeb;
+      --accent-border: #fcd34d;
+      --accent-text: #b45309;
+      --hero-grad-from: #ffffff;
+      --hero-grad-to: #f5f5f4;
+      --header-bg: rgba(255, 255, 255, 0.94);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.12);
+      --accent-border: rgba(16, 185, 129, 0.35);
+      --accent-text: #34d399;
+      --hero-grad-from: #0f172a;
+      --hero-grad-to: #0b1120;
+      --header-bg: rgba(11, 17, 32, 0.92);
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .t-surface { background-color: var(--surface); }
+    .t-surface-alt { background-color: var(--surface-alt); }
+    .t-border { border-color: var(--border); }
+    .t-text { color: var(--text); }
+    .t-muted { color: var(--muted); }
+    .t-accent-bg { background-color: var(--accent); color: #ffffff; }
+    .t-accent-bg:hover { background-color: var(--accent-hover); }
+    .t-accent-soft {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-text);
+    }
+    .t-accent-text { color: var(--accent-text); }
+    .t-header {
+      background-color: var(--header-bg);
+      border-color: var(--border);
+    }
+    .t-hero {
+      background: linear-gradient(180deg, var(--hero-grad-from) 0%, var(--hero-grad-to) 100%);
+      border-color: var(--border);
+    }
+
+    /* Accordion styling */
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] summary .chevron { transform: rotate(180deg); }
+    .chevron { transition: transform 0.2s ease; }
+
+    /* Thema knop actief */
+    .theme-btn.active {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased overflow-x-hidden">
+
+  <!-- ===================== HEADER / NAVIGATIE ===================== -->
+  <header class="sticky top-0 z-40 t-header backdrop-blur-md border-b">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand Logo met Antenne / Zendmast SVG -->
+        <a href="#top" class="flex items-center gap-2.5 font-extrabold text-xl tracking-tight t-text shrink-0">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl t-accent-bg shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 10v11" />
+              <path d="M8 21h8" />
+              <path d="M9 17l3-7 3 7" />
+              <circle cx="12" cy="8" r="1.5" fill="currentColor" />
+              <path d="M8.5 5.5a5 5 0 0 0 0 5" />
+              <path d="M15.5 5.5a5 5 0 0 1 0 5" />
+              <path d="M5.5 3a9 9 0 0 0 0 10" />
+              <path d="M18.5 3a9 9 0 0 1 0 10" />
+            </svg>
+          </span>
+          <span>Mesh<span class="t-accent-text">Com</span>.nl</span>
+        </a>
+
+        <!-- Desktop Navigatie -->
+        <nav class="hidden lg:flex items-center gap-5 text-sm font-medium t-muted" aria-label="Hoofdnavigatie">
+          <a href="#hoe-het-werkt" class="hover:opacity-80 transition-opacity">Hoe werkt het?</a>
+          <a href="#aan-de-slag" class="hover:opacity-80 transition-opacity">Aan de slag</a>
+          <a href="#hardware-poe" class="hover:opacity-80 transition-opacity">Hardware</a>
+          <a href="#wegwijzer" class="hover:opacity-80 transition-opacity">Wegwijzer</a>
+          <a href="#telegram" class="hover:opacity-80 transition-opacity">Telegram PA</a>
+          <a href="#faq" class="hover:opacity-80 transition-opacity">FAQ</a>
+        </nav>
+
+        <!-- Live Thema-kiezer + Mobiel menu -->
+        <div class="flex items-center gap-2">
+          <div
+            class="inline-flex items-center p-1 rounded-xl t-surface-alt border t-border"
+            role="group"
+            aria-label="Kleurthema kiezen"
+          >
+            <button
+              type="button"
+              data-set-theme="teal"
+              class="theme-btn active px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer t-text"
+              title="Hamnet Teal / Slate"
+            >
+              Teal
+            </button>
+            <button
+              type="button"
+              data-set-theme="amber"
+              class="theme-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer t-text"
+              title="Signal Amber / Graphite"
+            >
+              Amber
+            </button>
+            <button
+              type="button"
+              data-set-theme="dark"
+              class="theme-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer t-text"
+              title="Dark Console / Phosphor Green"
+            >
+              Dark
+            </button>
+          </div>
+
+          <button
+            id="mobileMenuBtn"
+            type="button"
+            class="lg:hidden p-2 rounded-xl border t-border t-text hover:opacity-80"
+            aria-label="Menu openen"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobiel menu -->
+      <div id="mobileMenu" class="hidden lg:hidden pb-4 pt-2 border-t t-border">
+        <div class="flex flex-col gap-1 text-sm font-medium t-text">
+          <a href="#hoe-het-werkt" class="mobile-link px-3 py-2 rounded-lg hover:opacity-75">Hoe werkt het?</a>
+          <a href="#aan-de-slag" class="mobile-link px-3 py-2 rounded-lg hover:opacity-75">Aan de slag</a>
+          <a href="#hardware-poe" class="mobile-link px-3 py-2 rounded-lg hover:opacity-75">Hardware &amp; 433.175 MHz</a>
+          <a href="#wegwijzer" class="mobile-link px-3 py-2 rounded-lg hover:opacity-75">Wegwijzer</a>
+          <a href="#telegram" class="mobile-link px-3 py-2 rounded-lg hover:opacity-75">Telegram PA-groep</a>
+          <a href="#faq" class="mobile-link px-3 py-2 rounded-lg hover:opacity-75">Veelgestelde vragen</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ===================== HERO SECTIE ===================== -->
+    <section class="relative t-hero border-b py-14 sm:py-20 lg:py-24 overflow-hidden">
+      <!-- Decoratief antenne-silhouet rechtsboven op desktop -->
+      <div class="hidden lg:block absolute right-8 top-10 opacity-[0.07] pointer-events-none select-none t-accent-text" aria-hidden="true">
+        <svg class="w-80 h-80" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M12 10v12" />
+          <path d="M7 22h10" />
+          <path d="M8.5 18l3.5-8 3.5 8" />
+          <circle cx="12" cy="8" r="1.5" fill="currentColor" />
+          <path d="M8.5 5.5a5 5 0 0 0 0 5" />
+          <path d="M15.5 5.5a5 5 0 0 1 0 5" />
+          <path d="M5.5 3a9 9 0 0 0 0 10" />
+          <path d="M18.5 3a9 9 0 0 1 0 10" />
+        </svg>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div class="max-w-3xl">
+          <!-- Eyebrow badge -->
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full t-accent-soft border text-xs sm:text-sm font-semibold mb-6">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M12 10v11" />
+              <path d="M9 17l3-7 3 7" />
+              <circle cx="12" cy="8" r="1.3" fill="currentColor" />
+              <path d="M8 5a5.5 5.5 0 0 0 0 6" />
+              <path d="M16 5a5.5 5.5 0 0 1 0 6" />
+            </svg>
+            MeshCom 4.0 · Zendamateurs Nederland (PA)
+          </span>
+
+          <!-- Hoofdkop -->
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight t-text leading-[1.08] mb-6">
+            Door zendamateurs.<br />
+            <span class="t-accent-text">Voor zendamateurs.</span>
+          </h1>
+
+          <!-- Subtekst -->
+          <p class="text-lg sm:text-xl t-muted leading-relaxed mb-8 max-w-2xl">
+            Ontdek <strong class="t-text">MeshCom 4.0</strong> in Nederland. Stuur tekstberichten, posities en
+            telemetrie off-grid via LoRa op de <strong class="t-text">70cm-band (433.175 MHz)</strong> en koppel
+            lokale radionetwerken met elkaar via <strong class="t-text">HAMNET-gateways</strong>.
+          </p>
+
+          <!-- Actieknoppen -->
+          <div class="flex flex-wrap gap-3">
+            <a
+              href="#aan-de-slag"
+              class="inline-flex items-center justify-center px-6 py-3 rounded-xl t-accent-bg font-semibold shadow-sm transition-colors"
+            >
+              Aan de slag
+            </a>
+            <a
+              href="https://meshmap.oevsv.at/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl t-surface border t-border t-text font-semibold shadow-sm hover:opacity-85 transition-opacity"
+            >
+              Netwerkkaart (MeshCom Map)
+              <svg class="w-4 h-4 t-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </a>
+            <a
+              href="#telegram"
+              class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl t-accent-soft border font-semibold shadow-sm hover:opacity-90 transition-opacity"
+            >
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+              </svg>
+              Telegram PA-groep
+            </a>
+          </div>
+        </div>
+
+        <!-- Korte statusbalk / kerngetallen -->
+        <div class="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl">
+          <div class="t-surface rounded-2xl border t-border p-4 shadow-sm flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl t-accent-soft border flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M12 10v11" /><path d="M9 17l3-7 3 7" /><circle cx="12" cy="8" r="1.2" fill="currentColor" />
+                <path d="M8.5 5.5a5 5 0 0 0 0 5" /><path d="M15.5 5.5a5 5 0 0 1 0 5" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider t-muted">70cm-band (PA/EU)</div>
+              <div class="text-lg font-bold t-text">433.175 MHz</div>
+            </div>
+          </div>
+
+          <div class="t-surface rounded-2xl border t-border p-4 shadow-sm flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl t-accent-soft border flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider t-muted">Actief netwerk</div>
+              <div class="text-lg font-bold t-accent-text">1.966+ nodes</div>
+            </div>
+          </div>
+
+          <div class="t-surface rounded-2xl border t-border p-4 shadow-sm flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl t-accent-soft border flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <rect x="4" y="6" width="16" height="12" rx="2" />
+                <path d="M8 10h2m4 0h2m-8 4h8" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider t-muted">Instap hardware</div>
+              <div class="text-lg font-bold t-text">~€18 – €25</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== INTERACTIEVE 'HOE WERKT HET?' SECTIE ===================== -->
+    <section id="hoe-het-werkt" class="py-16 sm:py-20">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-10">
+          <h2 class="text-3xl font-bold tracking-tight t-text mb-3">Hoe werkt MeshCom?</h2>
+          <p class="t-muted text-lg">
+            Klik op een stap of gebruik de knoppen om te volgen hoe een bericht via de 70cm-band en
+            HAMNET-gateways van zender naar ontvanger reist.
+          </p>
+        </div>
+
+        <div class="t-surface rounded-2xl border t-border shadow-sm p-6 sm:p-8">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch mb-8" role="tablist" aria-label="Stappen in het radioverkeer">
+            <button type="button" data-step="0" class="flow-step text-left p-5 rounded-2xl border-2 transition-all cursor-pointer">
+              <div class="flex items-center justify-between mb-3">
+                <span class="step-badge inline-flex items-center justify-center w-10 h-10 rounded-xl">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M12 10v11" /><path d="M9 17l3-7 3 7" /><circle cx="12" cy="8" r="1.3" fill="currentColor" />
+                    <path d="M8 5a5.5 5.5 0 0 0 0 6" /><path d="M16 5a5.5 5.5 0 0 1 0 6" />
+                  </svg>
+                </span>
+                <span class="step-tag text-xs font-semibold uppercase tracking-wider">Stap 1</span>
+              </div>
+              <div class="font-bold t-text text-lg">Zender / node verstuurt bericht</div>
+              <div class="text-sm t-muted mt-1">App, webclient of T-Deck zendt over LoRa (433.175 MHz)</div>
+            </button>
+
+            <button type="button" data-step="1" class="flow-step text-left p-5 rounded-2xl border-2 transition-all cursor-pointer">
+              <div class="flex items-center justify-between mb-3">
+                <span class="step-badge inline-flex items-center justify-center w-10 h-10 rounded-xl">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M12 10v11" /><path d="M8 21h8" /><path d="M9 17l3-7 3 7" /><circle cx="12" cy="8" r="1.5" fill="currentColor" />
+                    <path d="M5.5 3a9 9 0 0 0 0 10" /><path d="M18.5 3a9 9 0 0 1 0 10" />
+                  </svg>
+                </span>
+                <span class="step-tag text-xs font-semibold uppercase tracking-wider">Stap 2</span>
+              </div>
+              <div class="font-bold t-text text-lg">Nodes &amp; HAMNET-gateways hoppen</div>
+              <div class="text-sm t-muted mt-1">Nabije nodes geven door; gateway koppelt via HAMNET</div>
+            </button>
+
+            <button type="button" data-step="2" class="flow-step text-left p-5 rounded-2xl border-2 transition-all cursor-pointer">
+              <div class="flex items-center justify-between mb-3">
+                <span class="step-badge inline-flex items-center justify-center w-10 h-10 rounded-xl">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M12 10v11" /><path d="M9 17l3-7 3 7" /><circle cx="12" cy="8" r="1.3" fill="currentColor" />
+                    <path d="M8.5 5.5a5 5 0 0 0 0 5" /><path d="M15.5 5.5a5 5 0 0 1 0 5" />
+                  </svg>
+                </span>
+                <span class="step-tag text-xs font-semibold uppercase tracking-wider">Stap 3</span>
+              </div>
+              <div class="font-bold t-text text-lg">Ontvanger ontvangt bericht</div>
+              <div class="text-sm t-muted mt-1">Tekst, positie, callsign of telemetrie komt aan</div>
+            </button>
+          </div>
+
+          <div class="w-full h-2 t-surface-alt rounded-full overflow-hidden mb-6">
+            <div id="flowProgress" class="h-full t-accent-bg rounded-full transition-all duration-300" style="width: 33.33%"></div>
+          </div>
+
+          <div class="t-surface-alt rounded-2xl border t-border p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div>
+              <div id="flowStepLabel" class="text-xs font-bold uppercase tracking-wider t-accent-text mb-1"></div>
+              <h3 id="flowStepTitle" class="text-xl font-bold t-text mb-2"></h3>
+              <p id="flowStepDesc" class="t-muted max-w-2xl leading-relaxed"></p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                id="prevStepBtn"
+                type="button"
+                class="px-4 py-2.5 rounded-xl border t-border t-surface t-text text-sm font-semibold transition-opacity hover:opacity-80 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                Vorige
+              </button>
+              <button
+                id="nextStepBtn"
+                type="button"
+                class="px-4 py-2.5 rounded-xl t-accent-bg text-sm font-semibold transition-colors"
+              >
+                Volgende
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== AAN DE SLAG (4 STAPPEN) ===================== -->
+    <section id="aan-de-slag" class="py-16 sm:py-20 t-surface border-y t-border">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-10">
+          <h2 class="text-3xl font-bold tracking-tight t-text mb-3">Aan de slag in 4 stappen</h2>
+          <p class="t-muted text-lg">
+            Van een nieuw LoRa-bordje op de werkbank tot je eerste testbericht op de 433.175 MHz-band.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <article class="t-surface-alt rounded-2xl border t-border p-6">
+            <div class="inline-flex items-center justify-center w-10 h-10 rounded-xl t-accent-bg font-bold mb-4">1</div>
+            <h3 class="font-bold t-text text-lg mb-2">Hardware kiezen</h3>
+            <p class="text-sm t-muted leading-relaxed">
+              Kies een ondersteund <strong class="t-text">433 MHz</strong> bordje (Heltec V3, LilyGO T3, RAK WisBlock of T-Deck) en sluit eerst een 70cm-antenne aan.
+            </p>
+          </article>
+
+          <article class="t-surface-alt rounded-2xl border t-border p-6">
+            <div class="inline-flex items-center justify-center w-10 h-10 rounded-xl t-accent-bg font-bold mb-4">2</div>
+            <h3 class="font-bold t-text text-lg mb-2">Firmware flashen</h3>
+            <p class="text-sm t-muted leading-relaxed">
+              Installeer MeshCom 4.0 direct vanuit je browser via de
+              <a href="https://icssw.org/en/meshcom-esp32-installer/" target="_blank" rel="noopener noreferrer" class="t-accent-text font-semibold hover:underline">ESP32 Web-Installer</a>.
+            </p>
+          </article>
+
+          <article class="t-surface-alt rounded-2xl border t-border p-6">
+            <div class="inline-flex items-center justify-center w-10 h-10 rounded-xl t-accent-bg font-bold mb-4">3</div>
+            <h3 class="font-bold t-text text-lg mb-2">App, callsign &amp; GRC</h3>
+            <p class="text-sm t-muted leading-relaxed">
+              Koppel de app of webclient en stel je <strong class="t-text">callsign</strong>, <strong class="t-text">landcode</strong>, tijdzone en gewenste <strong class="t-text">GRC-groep</strong> in.
+            </p>
+          </article>
+
+          <article class="t-surface-alt rounded-2xl border t-border p-6">
+            <div class="inline-flex items-center justify-center w-10 h-10 rounded-xl t-accent-bg font-bold mb-4">4</div>
+            <h3 class="font-bold t-text text-lg mb-2">Testen &amp; kaart checken</h3>
+            <p class="text-sm t-muted leading-relaxed">
+              Stuur een testbericht over de ether en bekijk op de
+              <a href="https://meshmap.oevsv.at/" target="_blank" rel="noopener noreferrer" class="t-accent-text font-semibold hover:underline">MeshCom Map</a>
+              of jouw node zichtbaar is.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== HARDWARE & PoE SECTIE ===================== -->
+    <section id="hardware-poe" class="py-16 sm:py-20">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-10">
+          <h2 class="text-3xl font-bold tracking-tight t-text mb-3">Hardware &amp; PoE-opbouw (433.175 MHz)</h2>
+          <p class="t-muted text-lg">
+            Populaire instapbordjes voor de 70cm-band en praktische tips om je node stabiel in de mast te voeden.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          <!-- Vergelijkingstabel -->
+          <div class="lg:col-span-2 t-surface rounded-2xl border t-border overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="t-surface-alt border-b t-border text-xs font-bold uppercase tracking-wider t-muted">
+                    <th class="px-5 py-4">Bordje (433 MHz)</th>
+                    <th class="px-5 py-4">LoRa-chip</th>
+                    <th class="px-5 py-4">Pluspunten</th>
+                    <th class="px-5 py-4">Richtprijs</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y t-border text-sm">
+                  <tr>
+                    <td class="px-5 py-4">
+                      <div class="font-bold t-text">Heltec WiFi LoRa 32 V3</div>
+                      <span class="inline-block mt-1 px-2 py-0.5 rounded-md t-accent-soft border text-xs font-semibold">Beste keuze</span>
+                    </td>
+                    <td class="px-5 py-4 font-semibold t-text">SX1262</td>
+                    <td class="px-5 py-4 t-muted">
+                      5V via <strong class="t-text">USB-C</strong>, 0.96" OLED-scherm, moderne SX1262-chip en directe ondersteuning in de web-installer.
+                    </td>
+                    <td class="px-5 py-4 font-bold t-text whitespace-nowrap">
+                      ca. €22,75<br /><span class="text-xs font-normal t-muted">TinyTronics</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="px-5 py-4">
+                      <div class="font-bold t-text">LilyGO TTGO T3 LoRa32 V1.6.1</div>
+                      <span class="inline-block mt-1 px-2 py-0.5 rounded-md t-surface-alt border t-border text-xs font-semibold t-muted">Budget</span>
+                    </td>
+                    <td class="px-5 py-4 font-semibold t-text">SX1278</td>
+                    <td class="px-5 py-4 t-muted">
+                      Iets goedkoper, MicroSD-slot en OLED-scherm. Oudere LoRa-chip dan de SX1262.
+                    </td>
+                    <td class="px-5 py-4 font-bold t-text whitespace-nowrap">
+                      ca. €18 – €25<br /><span class="text-xs font-normal t-muted">TinyTronics / Ali</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Waarschuwing 433 MHz vs 868 MHz -->
+            <div class="px-5 py-4 bg-amber-500/10 border-t border-amber-500/30 flex items-start gap-3">
+              <svg class="w-5 h-5 text-amber-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+              </svg>
+              <div class="text-xs sm:text-sm t-text leading-relaxed">
+                <strong>Let op bij bestellen:</strong> kies altijd de <strong>433 MHz-variant</strong> (niet 868 MHz).
+                Voor goed bereik op 433.175 MHz gebruik je een <strong>externe 70cm-antenne</strong> met een
+                <strong>U.FL/IPEX-naar-SMA verloopkabel</strong>.
+              </div>
+            </div>
+          </div>
+
+          <!-- PoE-opbouwtips kaart -->
+          <div class="t-surface rounded-2xl border t-border p-6 shadow-sm">
+            <div class="flex items-center gap-2 t-accent-text font-bold text-xs uppercase tracking-wider mb-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+              </svg>
+              Mastvoeding via PoE
+            </div>
+            <h3 class="font-bold t-text text-lg mb-3">Stabiel voeden over UTP</h3>
+            <ul class="space-y-3 text-sm t-muted leading-relaxed">
+              <li class="flex gap-2.5">
+                <span class="t-accent-text font-bold shrink-0">1.</span>
+                <span><strong class="t-text">Actieve PoE (802.3af/at):</strong> aanbevolen. Gebruik een PoE-splitter naar <strong class="t-text">5V USB-C</strong> (bijv. Heltec V3).</span>
+              </li>
+              <li class="flex gap-2.5">
+                <span class="t-accent-text font-bold shrink-0">2.</span>
+                <span><strong class="t-text">Passieve 12V/24V PoE:</strong> plaats altijd een <strong class="t-text">buck-converter</strong> bij de node om veilig naar 5V te verlagen.</span>
+              </li>
+              <li class="flex gap-2.5">
+                <span class="t-accent-text font-bold shrink-0">3.</span>
+                <span><strong class="t-text">Geen 5V over lange UTP:</strong> voorkom spanningsval en <em>brownouts</em> tijdens zendpieken.</span>
+              </li>
+              <li class="flex gap-2.5">
+                <span class="t-accent-text font-bold shrink-0">4.</span>
+                <span><strong class="t-text">Buitenmontage:</strong> gebruik een <strong class="t-text">IP65-lasdoos</strong> en vol-koperen UTP-kabel.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TELEGRAM COMMUNITY SECTIE ===================== -->
+    <section id="telegram" class="py-16 sm:py-20 t-surface border-y t-border">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl p-8 sm:p-12 border t-border t-surface-alt shadow-sm">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 items-center">
+            <!-- Tekstzijde -->
+            <div>
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full t-accent-soft border text-xs font-semibold uppercase tracking-wider mb-5">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                </svg>
+                Nederlandse Community
+              </span>
+
+              <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight t-text leading-tight mb-4">
+                Telegram:<br />Meshcom nederland (PA)
+              </h2>
+
+              <p class="t-muted text-base sm:text-lg leading-relaxed mb-6">
+                Sluit je aan bij andere Nederlandse zendamateurs om ervaringen uit te wisselen over
+                433.175 MHz hardware, antennes, PoE-mastopstellingen, nodes en regionale GRC-groepen.
+              </p>
+
+              <div class="t-surface rounded-2xl border t-border p-4 text-xs sm:text-sm t-muted">
+                <strong class="t-text">GitHub Pages tip:</strong> Upload <code class="px-1.5 py-0.5 rounded t-surface-alt font-mono t-text">image_61d499.png</code>
+                in dezelfde map als <code class="px-1.5 py-0.5 rounded t-surface-alt font-mono t-text">index.html</code>. Zodra het bestand naast de pagina staat,
+                wordt automatisch de echte QR-code getoond.
+              </div>
+            </div>
+
+            <!-- QR-code kaart met slimme SVG-fallback -->
+            <div class="flex flex-col items-center">
+              <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-200 max-w-xs w-full text-slate-900">
+                <!-- Echte afbeelding: laadt op GitHub Pages als image_61d499.png aanwezig is -->
+                <img
+                  id="telegramQrImg"
+                  src="image_61d499.png"
+                  alt="QR-code Telegram Meshcom nederland (PA)"
+                  class="w-full h-auto rounded-2xl block"
+                  onerror="this.style.display='none'; document.getElementById('telegramQrFallback').classList.remove('hidden');"
+                />
+
+                <!-- Strakke SVG QR-fallback voor lokale preview zonder los afbeeldingsbestand -->
+                <div id="telegramQrFallback" class="hidden rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-center">
+                  <svg class="w-44 h-44 mx-auto text-slate-800" viewBox="0 0 120 120" fill="currentColor" aria-hidden="true">
+                    <!-- Linkerboven zoekblok -->
+                    <rect x="8" y="8" width="28" height="28" rx="4" />
+                    <rect x="13" y="13" width="18" height="18" rx="2" fill="#f8fafc" />
+                    <rect x="17" y="17" width="10" height="10" rx="1.5" />
+                    <!-- Rechterboven zoekblok -->
+                    <rect x="84" y="8" width="28" height="28" rx="4" />
+                    <rect x="89" y="13" width="18" height="18" rx="2" fill="#f8fafc" />
+                    <rect x="93" y="17" width="10" height="10" rx="1.5" />
+                    <!-- Linksonder zoekblok -->
+                    <rect x="8" y="84" width="28" height="28" rx="4" />
+                    <rect x="13" y="89" width="18" height="18" rx="2" fill="#f8fafc" />
+                    <rect x="17" y="93" width="10" height="10" rx="1.5" />
+                    <!-- QR-patroon blokjes -->
+                    <rect x="44" y="10" width="6" height="6" rx="1" />
+                    <rect x="54" y="10" width="6" height="6" rx="1" />
+                    <rect x="68" y="10" width="6" height="6" rx="1" />
+                    <rect x="44" y="20" width="6" height="12" rx="1" />
+                    <rect x="58" y="20" width="12" height="6" rx="1" />
+                    <rect x="10" y="44" width="12" height="6" rx="1" />
+                    <rect x="28" y="44" width="6" height="12" rx="1" />
+                    <rect x="10" y="56" width="6" height="12" rx="1" />
+                    <rect x="20" y="64" width="12" height="6" rx="1" />
+                    <rect x="86" y="44" width="12" height="6" rx="1" />
+                    <rect x="104" y="44" width="6" height="16" rx="1" />
+                    <rect x="86" y="58" width="6" height="14" rx="1" />
+                    <rect x="96" y="68" width="14" height="6" rx="1" />
+                    <rect x="44" y="84" width="12" height="6" rx="1" />
+                    <rect x="62" y="84" width="6" height="12" rx="1" />
+                    <rect x="74" y="84" width="12" height="6" rx="1" />
+                    <rect x="94" y="84" width="16" height="6" rx="1" />
+                    <rect x="44" y="98" width="6" height="12" rx="1" />
+                    <rect x="56" y="102" width="14" height="8" rx="1" />
+                    <rect x="78" y="98" width="12" height="12" rx="1" />
+                    <rect x="98" y="96" width="12" height="14" rx="1" />
+                    <!-- Telegram icoon in het midden -->
+                    <circle cx="60" cy="60" r="14" fill="#0f766e" />
+                    <path d="M53 60.5l12-4.8-2.2 10.6-3.7-2.8-2.2 1.8.4-3.3 5.7-4.5-7 3.7z" fill="#ffffff" />
+                  </svg>
+                  <p class="text-[11px] font-semibold text-slate-700 mt-2">
+                    Lokale preview-placeholder
+                  </p>
+                  <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                    <code>image_61d499.png</code> laadt automatisch naast <code>index.html</code> op GitHub Pages.
+                  </p>
+                </div>
+
+                <div class="mt-3 text-center">
+                  <div class="font-bold text-slate-900 text-sm">Meshcom nederland (PA)</div>
+                  <div class="text-xs text-slate-500 mt-0.5">Scan met je camera of Telegram-app</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== DOORZOEKBARE WEGWIJZER (12 BRONNEN) ===================== -->
+    <section id="wegwijzer" class="py-16 sm:py-20">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div class="max-w-2xl">
+            <h2 class="text-3xl font-bold tracking-tight t-text mb-2">MeshCom wegwijzer</h2>
+            <p class="t-muted text-lg">
+              Direct naar alle officiële ICSSW-documentatie, handleidingen, web-installers en de MeshCom Map.
+            </p>
+          </div>
+          <div id="resultCounter" class="text-sm font-semibold t-muted">12 bronnen getoond</div>
+        </div>
+
+        <!-- Zoekbalk + Filter chips -->
+        <div class="t-surface rounded-2xl border t-border p-4 sm:p-5 mb-8 shadow-sm">
+          <div class="flex flex-col lg:flex-row gap-4 lg:items-center justify-between">
+            <div class="relative flex-1 max-w-md">
+              <svg class="w-5 h-5 t-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+              </svg>
+              <input
+                id="dirSearch"
+                type="text"
+                placeholder="Zoek bijv. Heltec, Installer, Map, GRC, FAQ..."
+                class="w-full pl-11 pr-4 py-2.5 rounded-xl border t-border t-surface-alt t-text text-sm focus:outline-none"
+              />
+            </div>
+
+            <div class="flex flex-wrap gap-2" role="tablist" aria-label="Categoriefilters">
+              <button type="button" data-cat="all" class="filter-chip active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors t-accent-bg">
+                Alles
+              </button>
+              <button type="button" data-cat="officieel" class="filter-chip px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors t-surface-alt border t-border t-text">
+                Officieel &amp; Hardware
+              </button>
+              <button type="button" data-cat="installatie" class="filter-chip px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors t-surface-alt border t-border t-text">
+                Installatie
+              </button>
+              <button type="button" data-cat="kaarten" class="filter-chip px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors t-surface-alt border t-border t-text">
+                Kaarten &amp; Tools
+              </button>
+              <button type="button" data-cat="techniek" class="filter-chip px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors t-surface-alt border t-border t-text">
+                Protocol &amp; Telemetrie
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="dirGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <div id="emptyState" class="hidden t-surface rounded-2xl border t-border p-10 text-center">
+          <p class="t-text font-semibold text-lg mb-2">Geen bronnen gevonden voor je zoekopdracht.</p>
+          <p class="t-muted text-sm mb-5">Probeer een andere zoekterm of reset de categoriefilters.</p>
+          <button id="clearFiltersBtn" type="button" class="px-5 py-2.5 rounded-xl t-accent-bg text-sm font-semibold">
+            Wis filters
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== VEELGESTELDE VRAGEN (FAQ) ===================== -->
+    <section id="faq" class="py-16 sm:py-20 t-surface border-t t-border">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-10">
+          <h2 class="text-3xl font-bold tracking-tight t-text mb-3">Veelgestelde vragen</h2>
+          <p class="t-muted text-lg">
+            Korte en duidelijke antwoorden voor Nederlandse zendamateurs.
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <details class="t-surface-alt rounded-2xl border t-border p-5">
+            <summary class="flex items-center justify-between gap-4 font-bold t-text cursor-pointer">
+              <span>Wat is MeshCom 4.0?</span>
+              <svg class="chevron w-5 h-5 t-muted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+            <p class="mt-3 t-muted text-sm leading-relaxed">
+              MeshCom 4.0 is een project van het Institute of Citizen Science for Space &amp; Wireless Communication (ICSSW)
+              voor het uitwisselen van tekstberichten, posities en telemetrie via LoRa-radiomodules met laag vermogen en betaalbare hardware.
+            </p>
+          </details>
+
+          <details class="t-surface-alt rounded-2xl border t-border p-5">
+            <summary class="flex items-center justify-between gap-4 font-bold t-text cursor-pointer">
+              <span>Heb ik een gateway nodig?</span>
+              <svg class="chevron w-5 h-5 t-muted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+            <p class="mt-3 t-muted text-sm leading-relaxed">
+              Nee. Je kunt lokaal direct met andere MeshCom-nodes communiceren via LoRa. Gateways — bij voorkeur via
+              HAMNET — zorgen ervoor dat radio-eilanden die elkaar niet direct via de ether bereiken toch met elkaar verbonden worden.
+            </p>
+          </details>
+
+          <details class="t-surface-alt rounded-2xl border t-border p-5">
+            <summary class="flex items-center justify-between gap-4 font-bold t-text cursor-pointer">
+              <span>Welke sensoren worden ondersteund?</span>
+              <svg class="chevron w-5 h-5 t-muted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+            <p class="mt-3 t-muted text-sm leading-relaxed">
+              Onder andere GPS-modules, gebruikersknoppen, omgevings- en druksensoren (BMP/BME280, BMP390),
+              Onewire-temperatuursensoren, INA226 (stroom/spanning), DS3231 RTC en MCP23017 (16-PIN I/O).
+            </p>
+          </details>
+
+          <details class="t-surface-alt rounded-2xl border t-border p-5">
+            <summary class="flex items-center justify-between gap-4 font-bold t-text cursor-pointer">
+              <span>Waar let ik op bij 433.175 MHz en PoE?</span>
+              <svg class="chevron w-5 h-5 t-muted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+            <p class="mt-3 t-muted text-sm leading-relaxed">
+              Bestel altijd een <strong>433 MHz-variant</strong> (nooit 868 MHz) en gebruik een externe 70cm-antenne met U.FL/IPEX-naar-SMA verloop.
+              Voor mastvoeding over UTP kies je bij voorkeur een actieve <strong>802.3af/at PoE-splitter naar 5V USB-C</strong> in een IP65-lasdoos met vol-koperen kabel om spanningsval en <em>brownouts</em> te voorkomen.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="t-surface-alt border-t t-border py-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div class="flex items-start gap-3">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl t-accent-bg shrink-0 mt-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M12 10v11" /><path d="M8 21h8" /><path d="M9 17l3-7 3 7" /><circle cx="12" cy="8" r="1.4" fill="currentColor" />
+              <path d="M8.5 5.5a5 5 0 0 0 0 5" /><path d="M15.5 5.5a5 5 0 0 1 0 5" />
+            </svg>
+          </span>
+          <div>
+            <div class="font-bold t-text text-base">
+              MeshCom.nl — Onafhankelijke Nederlandstalige gids voor zendamateurs (PA).
+            </div>
+            <p class="text-xs t-muted mt-1">
+              Geen officiële site van ICSSW. Projectontwikkeling door het Institute of Citizen Science: Kurt OE1KBC, Rainer OE1KFR, Martin DK5EN en bijdragers.
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-5 text-sm font-semibold">
+          <a href="https://icssw.org/en/meshcom/" target="_blank" rel="noopener noreferrer" class="t-accent-text hover:underline">
+            ICSSW
+          </a>
+          <a href="https://meshmap.oevsv.at/" target="_blank" rel="noopener noreferrer" class="t-accent-text hover:underline">
+            MeshCom Map
+          </a>
+          <a href="#telegram" class="t-accent-text hover:underline">
+            Telegram (PA)
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== JAVASCRIPT ===================== -->
+  <script>
+    // 1. Live Thema-kiezer (Teal / Amber / Dark)
+    const htmlEl = document.documentElement;
+    const themeBtns = document.querySelectorAll('.theme-btn');
+
+    function setTheme(theme) {
+      htmlEl.setAttribute('data-theme', theme);
+      themeBtns.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.setTheme === theme);
+      });
+    }
+
+    themeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => setTheme(btn.dataset.setTheme));
+    });
+
+    // 2. Mobiel menu
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-link').forEach((link) => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // 3. Interactieve 3-stappen route visualizer
+    const flowStepsData = [
+      {
+        label: 'Stap 1 van 3 · Zender / node',
+        title: 'Je verstuurt een bericht over de 70cm-band',
+        desc: 'Via de MeshCom-app, webclient of een zelfstandig toestel zoals een T-Deck verstuur je een tekstbericht, positie of sensordata met laag vermogen op 433.175 MHz.',
+        progress: '33.33%',
+      },
+      {
+        label: 'Stap 2 van 3 · Nodes & HAMNET-gateways',
+        title: 'Nodes hoppen verder & gateways verbinden regio’s',
+        desc: 'Nabije MeshCom-nodes geven het LoRa-signaal door via de ether. Is een regio niet direct over radio bereikbaar? Dan koppelt een gateway de radio-eilanden via HAMNET.',
+        progress: '66.66%',
+      },
+      {
+        label: 'Stap 3 van 3 · Ontvanger',
+        title: 'Tekst, positie of telemetrie komt aan',
+        desc: 'Het ontvangende station ziet het bericht direct binnenkomen, inclusief callsign, eventuele GRC-groep, positierapport of actuele meetwaarden.',
+        progress: '100%',
+      },
+    ];
+
+    let currentStep = 0;
+    const stepButtons = document.querySelectorAll('.flow-step');
+    const flowStepLabel = document.getElementById('flowStepLabel');
+    const flowStepTitle = document.getElementById('flowStepTitle');
+    const flowStepDesc = document.getElementById('flowStepDesc');
+    const flowProgress = document.getElementById('flowProgress');
+    const prevStepBtn = document.getElementById('prevStepBtn');
+    const nextStepBtn = document.getElementById('nextStepBtn');
+
+    function renderFlowStep(index) {
+      currentStep = index;
+      const data = flowStepsData[index];
+      flowStepLabel.textContent = data.label;
+      flowStepTitle.textContent = data.title;
+      flowStepDesc.textContent = data.desc;
+      flowProgress.style.width = data.progress;
+
+      stepButtons.forEach((btn, i) => {
+        const badge = btn.querySelector('.step-badge');
+        const tag = btn.querySelector('.step-tag');
+        if (i === index) {
+          btn.style.borderColor = 'var(--accent)';
+          btn.style.backgroundColor = 'var(--accent-soft)';
+          badge.style.backgroundColor = 'var(--accent)';
+          badge.style.color = '#ffffff';
+          tag.style.color = 'var(--accent-text)';
+        } else {
+          btn.style.borderColor = 'var(--border)';
+          btn.style.backgroundColor = 'var(--surface-alt)';
+          badge.style.backgroundColor = 'var(--border)';
+          badge.style.color = 'var(--text)';
+          tag.style.color = 'var(--muted)';
+        }
+      });
+
+      prevStepBtn.disabled = index === 0;
+      nextStepBtn.textContent = index === flowStepsData.length - 1 ? 'Opnieuw' : 'Volgende';
+    }
+
+    stepButtons.forEach((btn) => {
+      btn.addEventListener('click', () => renderFlowStep(Number(btn.dataset.step)));
+    });
+    prevStepBtn.addEventListener('click', () => {
+      if (currentStep > 0) renderFlowStep(currentStep - 1);
+    });
+    nextStepBtn.addEventListener('click', () => {
+      renderFlowStep(currentStep < flowStepsData.length - 1 ? currentStep + 1 : 0);
+    });
+
+    // 4. Doorzoekbare MeshCom Wegwijzer (12 links)
+    const directoryItems = [
+      { title: 'ICSSW MeshCom 4.0', cat: 'officieel', tag: 'Officieel', desc: 'Overzicht van het project, nieuwsbrief, forum en Citizen Science.', url: 'https://icssw.org/en/meshcom/' },
+      { title: 'Basisspecificaties', cat: 'officieel', tag: 'Hardware', desc: 'Ondersteunde LoRa-modules en externe sensoren (GPS, BME280/BMP390, INA226, RTC).', url: 'https://icssw.org/en/grundlegende-spezifikationen/' },
+      { title: 'ESP32 Web-Installer', cat: 'installatie', tag: 'Installatie', desc: 'Installeer en update ESP32-hardware rechtstreeks vanuit de browser.', url: 'https://icssw.org/en/meshcom-esp32-installer/' },
+      { title: 'RAK WisBlock handleiding', cat: 'installatie', tag: 'Installatie', desc: 'Opbouw en configuratie voor zuinige RAK-nodes en gateways (o.a. RAK 4631).', url: 'https://icssw.org/en/rak-wisblock-anleitung/' },
+      { title: 'Heltec V3 handleiding', cat: 'installatie', tag: 'Installatie', desc: 'Snelle startgids voor de Heltec WiFi LoRa 32 V3 (433 MHz, SX1262).', url: 'https://icssw.org/en/heltec-v3-anleitung/' },
+      { title: 'T-Deck handleiding', cat: 'installatie', tag: 'Installatie', desc: 'Configuratie en gebruik van de zelfstandige LilyGO T-Deck.', url: 'https://icssw.org/en/t-deck-anleitung/' },
+      { title: 'Android & iOS App', cat: 'installatie', tag: 'Apps', desc: 'Mobiele clients voor iPhone en Android om berichten en nodes te beheren.', url: 'https://icssw.org/en/meshcom-app/' },
+      { title: 'MeshCom Map', cat: 'kaarten', tag: 'Kaart', desc: 'Live netwerkkaart met actieve nodes, verbindingen, berichten en WX-gegevens.', url: 'https://meshmap.oevsv.at/' },
+      { title: 'Berichttypes & GRC', cat: 'techniek', tag: 'Protocol', desc: 'Uitleg over datalogging, unified messaging, groepsoproepen en node-commando’s.', url: 'https://icssw.org/en/meshcom-2-0-protokoll/' },
+      { title: 'Telemetrie', cat: 'techniek', tag: 'Telemetrie', desc: 'Dynamische telemetrie samenstellen, meetwaarden sturen en op afstand schakelen.', url: 'https://icssw.org/en/telemetrie/' },
+      { title: 'UDP & INTERLINK', cat: 'techniek', tag: 'Koppelingen', desc: 'Koppel externe clientsoftware en netwerkinterfaces aan je opstelling.', url: 'https://icssw.org/en/schnittstellen/' },
+      { title: 'MeshCom 4.0 FAQ', cat: 'officieel', tag: 'FAQ', desc: 'Officiële veelgestelde vragen over firmware, landcodes, tijdzones en GRC.', url: 'https://icssw.org/en/meshcom-4-0-faq/' },
+    ];
+
+    let activeCat = 'all';
+    let searchTerm = '';
+
+    const dirGrid = document.getElementById('dirGrid');
+    const dirSearch = document.getElementById('dirSearch');
+    const resultCounter = document.getElementById('resultCounter');
+    const emptyState = document.getElementById('emptyState');
+    const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+    const filterChips = document.querySelectorAll('.filter-chip');
+
+    function renderDirectory() {
+      const q = searchTerm.trim().toLowerCase();
+      const filtered = directoryItems.filter((item) => {
+        const matchesCat = activeCat === 'all' || item.cat === activeCat;
+        const matchesSearch =
+          !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.desc.toLowerCase().includes(q) ||
+          item.tag.toLowerCase().includes(q);
+        return matchesCat && matchesSearch;
+      });
+
+      resultCounter.textContent = `${filtered.length} ${filtered.length === 1 ? 'bron' : 'bronnen'} getoond`;
+
+      if (filtered.length === 0) {
+        dirGrid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      dirGrid.innerHTML = filtered
+        .map(
+          (item) => `
+          <a
+            href="${item.url}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group block t-surface rounded-2xl border t-border p-5 shadow-sm hover:opacity-95 transition-all"
+          >
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider t-accent-soft border px-2.5 py-1 rounded-md">
+                ${item.tag}
+              </span>
+              <svg class="w-4 h-4 t-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </div>
+            <h3 class="font-bold t-text text-base mb-1.5">${item.title}</h3>
+            <p class="text-sm t-muted leading-relaxed">${item.desc}</p>
+          </a>
+        `
+        )
+        .join('');
+    }
+
+    function updateFilterChipStyles() {
+      filterChips.forEach((chip) => {
+        if (chip.dataset.cat === activeCat) {
+          chip.className = 'filter-chip active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors t-accent-bg';
+        } else {
+          chip.className = 'filter-chip px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors t-surface-alt border t-border t-text';
+        }
+      });
+    }
+
+    filterChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        activeCat = chip.dataset.cat;
+        updateFilterChipStyles();
+        renderDirectory();
+      });
+    });
+
+    dirSearch.addEventListener('input', (e) => {
+      searchTerm = e.target.value;
+      renderDirectory();
+    });
+
+    clearFiltersBtn.addEventListener('click', () => {
+      searchTerm = '';
+      dirSearch.value = '';
+      activeCat = 'all';
+      updateFilterChipStyles();
+      renderDirectory();
+    });
+
+    // Initiële render
+    renderFlowStep(0);
+    renderDirectory();
+  </script>
+</body>
+</html>
