@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="nl" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeshCom.nl - Dark Console (Nederlandse gids voor MeshCom 4.0)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            console: {
+              bg: '#050911',
+              surface: '#09121e',
+              card: '#0c1826',
+              border: '#173244',
+              green: '#10b981',
+              glow: '#34d399',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Subtiel phosphor-groen console grid en radial glow */
+    .console-grid-bg {
+      background-color: #050911;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.14), transparent 58%),
+        linear-gradient(to right, rgba(16, 185, 129, 0.065) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(16, 185, 129, 0.065) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+    }
+    .phosphor-glow {
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.14), inset 0 0 0 1px rgba(16, 185, 129, 0.22);
+    }
+    .node-pulse {
+      animation: pulseRing 2.6s infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { opacity: 0.95; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    /* Custom scrollbar voor console-gevoel */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #050911; }
+    ::-webkit-scrollbar-thumb { background: #173244; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #10b981; }
+  </style>
+</head>
+<body class="console-grid-bg text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200 min-h-screen">
+
+  <!-- Topbalk -->
+  <header class="sticky top-0 z-40 border-b border-emerald-500/15 bg-[#060c16]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+      <!-- Logo -->
+      <a href="#" class="flex items-center gap-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-400">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/35 bg-emerald-500/10 text-emerald-400 phosphor-glow">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 12v8" stroke-linecap="round"/>
+            <circle cx="12" cy="11" r="2" fill="currentColor"/>
+            <path d="M8.5 7.5a5 5 0 0 1 7 0" stroke-linecap="round"/>
+            <path d="M5.5 4.5a9.5 9.5 0 0 1 13 0" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="text-xl font-extrabold tracking-tight text-white">
+          Mesh<span class="text-emerald-400">Com</span><span class="text-slate-400 font-semibold">.nl</span>
+        </span>
+      </a>
+
+      <!-- Rechts: Statusbadge + Menu -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <div class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-[#0b1724] px-3.5 py-1.5 text-xs font-mono text-emerald-300">
+          <span class="h-2 w-2 rounded-full bg-emerald-400 node-pulse"></span>
+          <span>433.175 MHz · PA</span>
+        </div>
+        <button
+          id="menuToggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobileMenu"
+          aria-label="Navigatiemenu openen"
+          class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700/80 bg-[#0b1724] text-slate-200 transition hover:border-emerald-400/50 hover:text-emerald-300"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Uitklapbaar menu -->
+    <nav id="mobileMenu" class="hidden border-t border-emerald-500/15 bg-[#070f1b]/95 px-4 py-4 sm:px-6">
+      <div class="mx-auto flex max-w-6xl flex-wrap gap-2 text-sm">
+        <a href="#nl-server" class="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2 text-slate-200 hover:border-emerald-500/40 hover:text-emerald-300">NL-Server &amp; HAMNET</a>
+        <a href="#kaart" class="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2 text-slate-200 hover:border-emerald-500/40 hover:text-emerald-300">Kaart PA</a>
+        <a href="#hardware" class="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2 text-slate-200 hover:border-emerald-500/40 hover:text-emerald-300">433 MHz Hardware</a>
+        <a href="#poe" class="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2 text-slate-200 hover:border-emerald-500/40 hover:text-emerald-300">PoE over UTP</a>
+        <a href="#community" class="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2 text-slate-200 hover:border-emerald-500/40 hover:text-emerald-300">Telegram PA</a>
+        <a href="#wegwijzer" class="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2 text-slate-200 hover:border-emerald-500/40 hover:text-emerald-300">Wegwijzer &amp; Commando's</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Toast melding (geen alert()) -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 opacity-0 transition-all duration-300">
+    <div class="flex items-center gap-2.5 rounded-xl border border-emerald-400/40 bg-[#091822] px-4 py-3 text-sm font-mono text-emerald-200 shadow-xl">
+      <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+      <span id="toastText">Gekopieerd naar klembord</span>
+    </div>
+  </div>
+
+  <main class="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pt-14">
+
+    <!-- Hero -->
+    <section class="relative overflow-hidden rounded-3xl border border-emerald-500/20 bg-[#07101c]/80 p-6 sm:p-10 md:p-12 phosphor-glow">
+      <div class="inline-flex items-center gap-2.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-4 py-1.5 text-xs sm:text-sm font-medium text-emerald-300">
+        <svg class="h-4 w-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 12v8" stroke-linecap="round"/>
+          <circle cx="12" cy="11" r="2" fill="currentColor"/>
+          <path d="M8.5 7.5a5 5 0 0 1 7 0" stroke-linecap="round"/>
+        </svg>
+        <span>MeshCom 4.0 · Zendamateurs Nederland (PA)</span>
+      </div>
+
+      <h1 class="mt-6 max-w-3xl text-4xl font-extrabold tracking-tight text-white sm:text-6xl leading-[1.06]">
+        Door zendamateurs.<br />
+        <span class="bg-gradient-to-r from-emerald-300 via-emerald-400 to-teal-300 bg-clip-text text-transparent">
+          Voor zendamateurs.
+        </span>
+      </h1>
+
+      <p class="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+        Off-grid LoRa-berichtgeving op <span class="font-mono text-emerald-300">433.175 MHz</span> (70 cm), gekoppeld via HAMNET en gateways.
+        Praktische console-gids voor Nederlandse stations: NL-server, node-kaart, voordelige 433 MHz hardware, PoE over UTP en directe commando's.
+      </p>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#hardware" class="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400">
+          Start met 433 MHz hardware
+        </a>
+        <a href="#nl-server" class="inline-flex items-center gap-2 rounded-xl border border-emerald-500/35 bg-[#0c1a2a] px-5 py-3 text-sm font-semibold text-emerald-200 transition hover:border-emerald-400">
+          Bekijk NL-Server &amp; CLI
+        </a>
+        <a href="#wegwijzer" class="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/40">
+          Doorzoek wegwijzer
+        </a>
+      </div>
+
+      <!-- Kerncijfers -->
+      <div class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="rounded-2xl border border-slate-800/90 bg-[#050b14]/80 p-4">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-400">Frequentie</div>
+          <div class="mt-1 font-mono text-lg font-bold text-emerald-300">433.175 MHz</div>
+        </div>
+        <div class="rounded-2xl border border-slate-800/90 bg-[#050b14]/80 p-4">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-400">Firmware</div>
+          <div class="mt-1 font-mono text-lg font-bold text-white">4.41a</div>
+        </div>
+        <div class="rounded-2xl border border-slate-800/90 bg-[#050b14]/80 p-4">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-400">iOS App</div>
+          <div class="mt-1 font-mono text-lg font-bold text-white">4.31</div>
+        </div>
+        <div class="rounded-2xl border border-slate-800/90 bg-[#050b14]/80 p-4">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-400">HAMNET Core</div>
+          <div class="mt-1 font-mono text-lg font-bold text-emerald-300">PI4NOS</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NL-Server + Kaart -->
+    <div class="mt-10 grid gap-6 lg:grid-cols-12">
+
+      <!-- NL-Server & CLI -->
+      <section id="nl-server" class="rounded-3xl border border-slate-800 bg-[#09121e]/90 p-6 sm:p-8 lg:col-span-7">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-emerald-400">Infrastructuur · PA</span>
+            <h2 class="mt-1 text-2xl font-bold text-white">NL-Server &amp; HAMNET Koppeling</h2>
+          </div>
+          <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs text-emerald-300">
+            Online · PI4NOS
+          </span>
+        </div>
+
+        <p class="mt-3 text-sm leading-relaxed text-slate-300">
+          Voor Nederlandse gateways en iGates is de koppeling met <strong class="text-white">PI4NOS HAMNET</strong> het centrale ankerpunt.
+          Controleer na een update van firmware <span class="font-mono text-emerald-300">4.41a</span> (of iOS <span class="font-mono text-emerald-300">4.31</span>) altijd je landcode en HAMNET-vlag.
+        </p>
+
+        <div class="mt-5 space-y-3">
+          <div class="group flex items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-[#050b14] px-4 py-3 font-mono text-sm">
+            <div class="overflow-x-auto whitespace-nowrap text-emerald-300">
+              <span class="text-slate-500">$</span> meshcom --gateway srv PA
+            </div>
+            <button type="button" data-copy="meshcom --gateway srv PA" class="copy-btn shrink-0 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-slate-200 hover:border-emerald-400 hover:text-emerald-300">
+              Kopieer
+            </button>
+          </div>
+
+          <div class="group flex items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-[#050b14] px-4 py-3 font-mono text-sm">
+            <div class="overflow-x-auto whitespace-nowrap text-emerald-300">
+              <span class="text-slate-500">$</span> meshcom --sethamnet on
+            </div>
+            <button type="button" data-copy="meshcom --sethamnet on" class="copy-btn shrink-0 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-slate-200 hover:border-emerald-400 hover:text-emerald-300">
+              Kopieer
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-6 grid gap-3 sm:grid-cols-3">
+          <div class="rounded-2xl border border-slate-800/80 bg-[#060d18] p-4">
+            <div class="text-xs text-slate-400">Gateway Server</div>
+            <div class="mt-1 font-mono text-sm font-semibold text-white">PI4NOS HAMNET</div>
+          </div>
+          <div class="rounded-2xl border border-slate-800/80 bg-[#060d18] p-4">
+            <div class="text-xs text-slate-400">Node Firmware</div>
+            <div class="mt-1 font-mono text-sm font-semibold text-emerald-300">4.41a</div>
+          </div>
+          <div class="rounded-2xl border border-slate-800/80 bg-[#060d18] p-4">
+            <div class="text-xs text-slate-400">Mobiele Client</div>
+            <div class="mt-1 font-mono text-sm font-semibold text-emerald-300">iOS 4.31</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Gestileerde SVG-kaart van Nederland -->
+      <section id="kaart" class="rounded-3xl border border-slate-800 bg-[#09121e]/90 p-6 sm:p-8 lg:col-span-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-emerald-400">MeshMap · PA</span>
+            <h2 class="mt-1 text-2xl font-bold text-white">Nederland Nodes</h2>
+          </div>
+          <a href="https://meshmap.oevsv.at/" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-mono text-emerald-300 hover:bg-emerald-500/20">
+            Live Map ↗
+          </a>
+        </div>
+
+        <div class="mt-4 relative rounded-2xl border border-emerald-500/20 bg-[#040912] p-3">
+          <svg viewBox="0 0 320 360" class="h-64 w-full" role="img" aria-label="Gestileerde kaart van Nederland met MeshCom nodes">
+            <defs>
+              <pattern id="nlGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(16,185,129,0.12)" stroke-width="0.7"/>
+              </pattern>
+            </defs>
+            <rect width="320" height="360" fill="url(#nlGrid)" rx="12"/>
+            <!-- Gestileerde contour Nederland -->
+            <path
+              d="M152 28 L195 36 L228 52 L252 66 L236 86 L204 94 L182 112 L198 134 L245 142 L262 178 L254 226 L232 276 L202 318 L166 332 L134 316 L112 288 L98 258 L64 248 L52 222 L84 198 L108 176 L102 148 L72 132 L88 94 L122 68 Z"
+              fill="rgba(16,185,129,0.12)"
+              stroke="#34d399"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+            <!-- Verbindingslijnen -->
+            <g stroke="rgba(52,211,153,0.42)" stroke-width="1.3" stroke-dasharray="4 4">
+              <line x1="186" y1="74" x2="152" y2="148"/>
+              <line x1="152" y1="148" x2="104" y2="196"/>
+              <line x1="152" y1="148" x2="218" y2="178"/>
+              <line x1="104" y1="196" x2="158" y2="262"/>
+              <line x1="218" y1="178" x2="158" y2="262"/>
+            </g>
+            <!-- Interactieve Node markers -->
+            <g id="mapNodes"></g>
+          </svg>
+        </div>
+
+        <div id="nodeDetail" class="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-[#050b14] px-4 py-3 text-xs">
+          <div>
+            <div class="font-mono font-semibold text-emerald-300" id="nodeCall">PI4NOS-12</div>
+            <div class="text-slate-400" id="nodeInfo">Noord-Holland · HAMNET Core Gateway</div>
+          </div>
+          <a id="nodeMapLink" href="https://meshmap.oevsv.at/" target="_blank" rel="noopener noreferrer" class="shrink-0 rounded-lg bg-emerald-500/15 px-3 py-1.5 font-mono text-emerald-300 hover:bg-emerald-500/25">
+            MeshMap ↗
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <!-- Goedkope 433 MHz Hardware -->
+    <section id="hardware" class="mt-10 rounded-3xl border border-slate-800 bg-[#09121e]/90 p-6 sm:p-8">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-emerald-400">70 cm · 433.175 MHz</span>
+          <h2 class="mt-1 text-2xl font-bold text-white sm:text-3xl">Goedkope 433 MHz MeshCom Hardware</h2>
+        </div>
+        <p class="text-xs font-mono text-amber-300/90">Let op: bestel altijd de 433 MHz-variant (niet 868 MHz).</p>
+      </div>
+
+      <div class="mt-6 grid gap-5 md:grid-cols-2">
+        <article class="rounded-2xl border border-emerald-500/30 bg-[#060e19] p-6 phosphor-glow">
+          <div class="flex items-center justify-between">
+            <span class="rounded-full bg-emerald-500/15 px-3 py-1 font-mono text-xs text-emerald-300">Aanrader · SX1262</span>
+            <span class="font-mono text-sm font-semibold text-white">ca. €15–€24</span>
+          </div>
+          <h3 class="mt-4 text-xl font-bold text-white">Heltec WiFi LoRa 32 V3 (433 MHz)</h3>
+          <p class="mt-2 text-sm text-slate-300">
+            Moderne SX1262 LoRa-chip, USB-C, ingebouwd OLED-scherm en directe ondersteuning via de ESP32 Web-Installer. Ideaal voor vaste nodes, gateways en PoE-voeding.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-2 text-xs font-mono text-slate-300">
+            <span class="rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1">USB-C 5V</span>
+            <span class="rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1">OLED 0.96"</span>
+            <span class="rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1">OTA Ready</span>
+          </div>
+        </article>
+
+        <article class="rounded-2xl border border-slate-800 bg-[#060e19] p-6">
+          <div class="flex items-center justify-between">
+            <span class="rounded-full border border-slate-700 bg-slate-900 px-3 py-1 font-mono text-xs text-slate-300">Budget · SX1278</span>
+            <span class="font-mono text-sm font-semibold text-white">ca. €13–€22</span>
+          </div>
+          <h3 class="mt-4 text-xl font-bold text-white">LilyGO TTGO T3 LoRa32 V1.6.1 (433 MHz)</h3>
+          <p class="mt-2 text-sm text-slate-300">
+            Zeer betaalbaar instapbordje met MicroSD-slot en OLED-scherm. Geschikt om voordelig QRV te worden op 433.175 MHz, met een externe 70 cm-antenne voor het beste bereik.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-2 text-xs font-mono text-slate-300">
+            <span class="rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1">MicroSD</span>
+            <span class="rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1">OLED</span>
+            <span class="rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1">IPEX/SMA</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PoE over UTP -->
+    <section id="poe" class="mt-10 rounded-3xl border border-slate-800 bg-[#09121e]/90 p-6 sm:p-8">
+      <span class="font-mono text-xs uppercase tracking-widest text-emerald-400">Voeding in de mast</span>
+      <h2 class="mt-1 text-2xl font-bold text-white sm:text-3xl">PoE over UTP voor ESP LoRa Boards</h2>
+      <p class="mt-2 max-w-3xl text-sm text-slate-300">
+        Voorkom brownouts door spanningsval op lange UTP-kabels. Gebruik bij voorkeur actieve 802.3af/at PoE (48V → 5V USB-C splitter) of bij passieve PoE (12V/24V) een buck-converter naar 5V.
+      </p>
+
+      <div class="mt-6 grid gap-4 md:grid-cols-3">
+        <div class="rounded-2xl border border-emerald-500/25 bg-[#050b14] p-5">
+          <div class="font-mono text-xs text-emerald-300">01 · AANBEVOLEN</div>
+          <h3 class="mt-1 font-bold text-white">Actieve PoE (802.3af)</h3>
+          <p class="mt-2 text-sm text-slate-300">48V over UTP naar een 5V USB-C splitter. Veilig tot ~100 meter en ideaal in een IP65-behuizing.</p>
+        </div>
+        <div class="rounded-2xl border border-slate-800 bg-[#050b14] p-5">
+          <div class="font-mono text-xs text-amber-300">02 · ALTERNATIEF</div>
+          <h3 class="mt-1 font-bold text-white">Passieve PoE + Buck</h3>
+          <p class="mt-2 text-sm text-slate-300">12V/24V injector met step-down converter naar 5V. Sluit nooit 12V/24V direct op een ESP32 aan.</p>
+        </div>
+        <div class="rounded-2xl border border-slate-800 bg-[#050b14] p-5">
+          <div class="font-mono text-xs text-slate-400">03 · PRAKTIJK</div>
+          <h3 class="mt-1 font-bold text-white">Vol-koper &amp; IP65</h3>
+          <p class="mt-2 text-sm text-slate-300">Gebruik vol-koperen UTP (geen CCA), kabelwartels en een degelijke 433 MHz buitenantenne.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Telegram Community + QR -->
+    <section id="community" class="mt-10 rounded-3xl border border-emerald-500/25 bg-[#081522]/90 p-6 sm:p-8 phosphor-glow">
+      <div class="grid items-center gap-8 md:grid-cols-12">
+        <div class="md:col-span-8">
+          <span class="font-mono text-xs uppercase tracking-widest text-emerald-400">Community · PA</span>
+          <h2 class="mt-1 text-2xl font-bold text-white sm:text-3xl">Meshcom nederland (PA) op Telegram</h2>
+          <p class="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+            Overleg met Nederlandse zendamateurs over 433.175 MHz dekking, PI4NOS HAMNET-koppelingen, firmware <span class="font-mono text-emerald-300">4.41a</span>, antenne-opstellingen en velddagen.
+          </p>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <a href="https://t.me/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400">
+              Open Telegram Groep ↗
+            </a>
+            <button type="button" data-copy="Meshcom nederland (PA)" class="copy-btn rounded-xl border border-slate-700 bg-slate-900/80 px-4 py-2.5 text-sm font-mono text-slate-200 hover:border-emerald-400">
+              Kopieer groepsnaam
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center justify-center rounded-2xl border border-emerald-500/30 bg-[#050c15] p-5 md:col-span-4">
+          <!-- Gestileerde QR-code SVG -->
+          <svg viewBox="0 0 120 120" class="h-36 w-36 rounded-xl bg-white p-2" role="img" aria-label="QR-code voor Meshcom nederland (PA)">
+            <rect width="120" height="120" fill="#ffffff"/>
+            <g fill="#050911">
+              <rect x="8" y="8" width="32" height="32" rx="4"/><rect x="14" y="14" width="20" height="20" fill="#ffffff"/><rect x="19" y="19" width="10" height="10"/>
+              <rect x="80" y="8" width="32" height="32" rx="4"/><rect x="86" y="14" width="20" height="20" fill="#ffffff"/><rect x="91" y="19" width="10" height="10"/>
+              <rect x="8" y="80" width="32" height="32" rx="4"/><rect x="14" y="86" width="20" height="20" fill="#ffffff"/><rect x="19" y="91" width="10" height="10"/>
+              <rect x="48" y="14" width="8" height="8"/><rect x="62" y="22" width="8" height="14"/><rect x="48" y="48" width="12" height="12"/>
+              <rect x="68" y="48" width="8" height="20"/><rect x="86" y="54" width="14" height="8"/><rect x="52" y="72" width="18" height="8"/>
+              <rect x="78" y="76" width="10" height="10"/><rect x="96" y="82" width="16" height="12"/><rect x="56" y="94" width="12" height="18"/><rect x="78" y="98" width="24" height="14"/>
+            </g>
+          </svg>
+          <span class="mt-3 font-mono text-xs text-emerald-300">Meshcom nederland (PA)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Doorzoekbare Wegwijzer -->
+    <section id="wegwijzer" class="mt-10 rounded-3xl border border-slate-800 bg-[#09121e]/90 p-6 sm:p-8">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-emerald-400">Documentatie &amp; CLI</span>
+          <h2 class="mt-1 text-2xl font-bold text-white sm:text-3xl">Wegwijzer, Apps &amp; Node-Commando's</h2>
+        </div>
+
+        <div class="relative w-full sm:w-80">
+          <input
+            id="guideSearch"
+            type="search"
+            placeholder="Zoek bijv. ICSSW, DK5EN, iOS, --gateway..."
+            class="w-full rounded-xl border border-slate-700 bg-[#050b14] px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div id="guideList" class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/90 bg-[#050911] py-8 text-center text-xs text-slate-400">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      MeshCom.nl · Nederlandse console-gids voor MeshCom 4.0 (433.175 MHz · PA) · Door zendamateurs, voor zendamateurs.
+    </div>
+  </footer>
+
+  <script>
+    // Navigatiemenu toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const mobileMenu = document.getElementById('mobileMenu');
+    menuToggle.addEventListener('click', () => {
+      const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
+      menuToggle.setAttribute('aria-expanded', String(!expanded));
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // Toast helper
+    const toast = document.getElementById('toast');
+    const toastText = document.getElementById('toastText');
+    let toastTimer;
+    function showToast(msg) {
+      toastText.textContent = msg;
+      toast.classList.remove('translate-y-4', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-4', 'opacity-0');
+      }, 2200);
+    }
+
+    // Kopieerknoppen
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const text = btn.getAttribute('data-copy') || '';
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        showToast('Gekopieerd: ' + text);
+      });
+    });
+
+    // Interactieve SVG nodes op de kaart van Nederland
+    const nlNodes = [
+      { call: 'PI4NOS-12', x: 152, y: 148, info: 'Noord-Holland · HAMNET Core Gateway', url: 'https://meshmap.oevsv.at/' },
+      { call: 'PA-NOORD-1', x: 186, y: 74, info: 'Friesland / Groningen · 433.175 MHz Digi', url: 'https://meshmap.oevsv.at/' },
+      { call: 'PA-WEST-4', x: 104, y: 196, info: 'Zuid-Holland / Zeeland · Kust-node', url: 'https://meshmap.oevsv.at/' },
+      { call: 'PA-OOST-2', x: 218, y: 178, info: 'Gelderland / Overijssel · Gateway', url: 'https://meshmap.oevsv.at/' },
+      { call: 'PA-ZUID-7', x: 158, y: 262, info: 'Noord-Brabant / Limburg · Mesh Node', url: 'https://meshmap.oevsv.at/' },
+    ];
+
+    const mapNodesGroup = document.getElementById('mapNodes');
+    const nodeCall = document.getElementById('nodeCall');
+    const nodeInfo = document.getElementById('nodeInfo');
+    const nodeMapLink = document.getElementById('nodeMapLink');
+
+    nlNodes.forEach((n) => {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.classList.add('cursor-pointer');
+
+      const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      ring.setAttribute('cx', n.x);
+      ring.setAttribute('cy', n.y);
+      ring.setAttribute('r', '9');
+      ring.setAttribute('fill', 'rgba(16,185,129,0.22)');
+
+      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dot.setAttribute('cx', n.x);
+      dot.setAttribute('cy', n.y);
+      dot.setAttribute('r', '4.5');
+      dot.setAttribute('fill', '#34d399');
+
+      const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label.setAttribute('x', n.x + 10);
+      label.setAttribute('y', n.y + 4);
+      label.setAttribute('fill', '#d1fae5');
+      label.setAttribute('font-size', '9');
+      label.setAttribute('font-family', 'JetBrains Mono, monospace');
+      label.textContent = n.call;
+
+      g.append(ring, dot, label);
+      g.addEventListener('click', () => {
+        nodeCall.textContent = n.call;
+        nodeInfo.textContent = n.info;
+        nodeMapLink.href = n.url;
+        showToast('Node geselecteerd: ' + n.call);
+      });
+      mapNodesGroup.appendChild(g);
+    });
+
+    // Doorzoekbare wegwijzer
+    const guideItems = [
+      { title: 'ICSSW MeshCom 4.0', tag: 'Docs', desc: 'Officiële specificaties, hardware-overzicht en protocollen.', url: 'https://icssw.org/en/meshcom/' },
+      { title: 'DK5EN Wiki & MeshMap', tag: 'Kaart', desc: 'Live node-kaart, connecties, berichten en telemetrie.', url: 'https://meshmap.oevsv.at/' },
+      { title: 'ESP32 Web-Installer', tag: 'Flash', desc: 'Flash firmware 4.41a direct vanuit de browser op Heltec/LilyGO.', url: 'https://icssw.org/en/meshcom-esp32-installer/' },
+      { title: 'iOS App (v4.31) & Android', tag: 'Apps', desc: 'Mobiele clients voor berichten, positie en node-beheer.', url: 'https://icssw.org/en/meshcom-app/' },
+      { title: '--gateway srv PA', tag: 'CLI', desc: 'Koppel de lokale gateway aan het Nederlandse serverprofiel.', copy: 'meshcom --gateway srv PA' },
+      { title: '--sethamnet on', tag: 'CLI', desc: 'Activeer HAMNET-routering (o.a. via PI4NOS).', copy: 'meshcom --sethamnet on' },
+    ];
+
+    const guideList = document.getElementById('guideList');
+    const guideSearch = document.getElementById('guideSearch');
+
+    function renderGuide(filter = '') {
+      const q = filter.trim().toLowerCase();
+      const filtered = guideItems.filter(
+        (item) =>
+          item.title.toLowerCase().includes(q) ||
+          item.tag.toLowerCase().includes(q) ||
+          item.desc.toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        guideList.innerHTML = '<div class="col-span-full rounded-2xl border border-slate-800 bg-[#050b14] p-6 text-center text-sm text-slate-400">Geen resultaten gevonden voor "' + filter + '".</div>';
+        return;
+      }
+
+      guideList.innerHTML = filtered
+        .map((item) => {
+          const action = item.url
+            ? `<a href="${item.url}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center gap-1 font-mono text-xs text-emerald-300 hover:underline">Openen ↗</a>`
+            : `<button type="button" onclick="copyCmd('${item.copy}')" class="mt-4 inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs text-emerald-300 hover:bg-emerald-500/20">Kopieer commando</button>`;
+
+          return `
+            <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-[#050b14] p-5 transition hover:border-emerald-500/35">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-mono text-sm font-semibold text-white">${item.title}</h3>
+                  <span class="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[11px] text-emerald-300">${item.tag}</span>
+                </div>
+                <p class="mt-2 text-xs leading-relaxed text-slate-400">${item.desc}</p>
+              </div>
+              ${action}
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    window.copyCmd = function (cmd) {
+      const ta = document.createElement('textarea');
+      ta.value = cmd;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast('Gekopieerd: ' + cmd);
+    };
+
+    guideSearch.addEventListener('input', (e) => renderGuide(e.target.value));
+    renderGuide();
+  </script>
+</body>
+</html>
